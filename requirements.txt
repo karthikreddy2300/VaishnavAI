@@ -9,3 +9,5 @@ deep_translator
 flask_cors
 openai
 ollama
+langchain
+langchain-google-genai
