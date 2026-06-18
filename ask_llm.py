@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 # from together import Together
 import ollama
+from langchain_google_genai import ChatGoogleGenerativeAI
+
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"   # to remove warnings
 
@@ -103,31 +105,36 @@ Verse References: <list relevant Kanda/Sarga/Shloka, if present in the context>
 --- Answer ---
 """
 
+os.environ["GEMINI_API_KEY"] = os.getenv("GEMINI_API_KEY")
+llm = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
+    temperature=0.3
+)
+
 
 def ask_llm(query, scripture, context=None):
+
     if context:
         prompt = build_prompt(query, scripture, context)
-
     else:
         prompt = f"""
-You are the best llm. Based on your knowledge, please answer the question below in detail.
+You are an expert on Hindu scriptures.
 
-Question: {query}
+Based on your knowledge, answer the question below in detail.
 
-Answer:"""
+Question:
+{query}
 
+Answer:
+"""
 
     try:
-        response = ollama.chat(model="llama3", messages=[
-            {"role": "system", "content": "You are a helpful assistant."},
-            {"role": "user", "content": prompt}
-        ])
-
-        return f"{response['message']['content']}"
-
+        response = llm.invoke(prompt)
+        return response.content
 
     except Exception as e:
         return f"⚠️ Error generating response: {str(e)}"
+
 
 
 
